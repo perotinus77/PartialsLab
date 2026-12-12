@@ -1,9 +1,9 @@
 from typing import Dict
 
-CURRENT_LANG: str = "en"
+CURRENT_LANG: str = "pl"
 
 PL_TO_EN: Dict[str, str] = {
-    "PartialsLab - Analiza Sinusoidalna, Edycja i Resynteza (SPEAR)": "PartialsLab - Sinusoidal Analysis, Editing & Resynthesis (SPEAR)",
+    "PartialsLab - Analiza Sinusoidalna, Edycja i Resynteza": "PartialsLab - Sinusoidal Analysis, Editing & Resynthesis",
     "Rozciąganie czasu (Time Stretch)": "Time Stretch",
     "Inwersja widma (Odbicie lustrzane alikwotów)": "Spectral Inversion (Harmonic Mirroring)",
     "A4 (440 Hz)": "A4 (440 Hz)",
@@ -32,7 +32,7 @@ PL_TO_EN: Dict[str, str] = {
     "▶ Oryginał": "▶ Original",
     "Odtwórz / Wstrzymaj oryginalne nagranie audio [Spacja]": "Play / Pause original audio recording [Space]",
     "🔊 Resynteza": "🔊 Resynthesis",
-    "Odtwórz / Wstrzymaj dźwięk zsyntetyzowany ze składowych sinusoidalnych (SPEAR)": "Play / Pause sound resynthesized from sinusoidal partials (SPEAR)",
+    "Odtwórz / Wstrzymaj dźwięk zsyntetyzowany ze składowych sinusoidalnych": "Play / Pause sound resynthesized from sinusoidal partials",
     "⏹ Zatrzymaj": "⏹ Stop",
     "Zatrzymaj odtwarzanie [Esc]": "Stop playback [Esc]",
     "⏮ Do początku": "⏮ To Start",
@@ -49,6 +49,17 @@ PL_TO_EN: Dict[str, str] = {
     "Tryb zaznaczania prostokątem / kliknięciem [S]": "Rectangle / click selection mode [S]",
     "🗑 Usuń": "🗑 Delete",
     "Usuń zaznaczone składowe z modelu [Del / Backspace]": "Delete selected partials from model [Del / Backspace]",
+    "⏱ Najkrótsze (czas)": "⏱ Shortest (Duration)",
+    "🔇 Najcichsze (dB)": "🔇 Quietest (dB)",
+    "Zaznacz składowe krótsze lub równe podanemu czasowi": "Select partials shorter than or equal to the given duration",
+    "Zaznacz składowe cichsze lub równe podanemu progowi w dB": "Select partials quieter than or equal to the given dB threshold",
+    "Zaznacz najkrótsze składowe": "Select Shortest Partials",
+    "Maksymalny czas trwania (s):": "Maximum duration (s):",
+    "Zaznacz najcichsze składowe": "Select Quietest Partials",
+    "Próg głośności (dB):": "Level threshold (dB):",
+    "Tryb oceny amplitudy:": "Amplitude metric:",
+    "Maksymalna (peak)": "Peak (max)",
+    "Średnia RMS": "Mean RMS",
     "⇄ Odwróć wybór": "⇄ Invert Selection",
     "Odwróć zaznaczenie (zaznacz wszystkie pozostałe składowe) [Ctrl+I]": "Invert selection (select all remaining partials) [Ctrl+I]",
     "Wszystko": "All",
@@ -80,6 +91,8 @@ PL_TO_EN: Dict[str, str] = {
     "Czas": "Time",
     "Amplituda": "Amplitude",
     "↕ Freq": "↕ Freq",
+    "Zaznaczenie składowych": "Partial Selection",
+    "Zaznaczono składowe": "Selected partials",
 }
 
 EN_TO_PL: Dict[str, str] = {v: k for k, v in PL_TO_EN.items()}

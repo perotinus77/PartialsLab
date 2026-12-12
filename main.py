@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""
-PartialsLab - Analizator, edytor i resyntezator składowych sinusoidalnych (SPEAR).
+"""PartialsLab - Analizator, edytor i resyntezator składowych sinusoidalnych.
 Wsparcie dla projektów .spearproj oraz formatu IRCAM SDIF dla programu OpenMusic.
-Autor: Antigravity
-"""
+Autor: Antigravity"""
 
 import sys
 from i18n import tr_text, set_language, get_language
@@ -295,7 +293,7 @@ class PartialsLabApp(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("PartialsLab - Analiza Sinusoidalna, Edycja i Resynteza (SPEAR)")
+        self.setWindowTitle("PartialsLab - Analiza Sinusoidalna, Edycja i Resynteza")
         self.resize(1400, 920)
 
         # Dane audio
@@ -484,7 +482,7 @@ class PartialsLabApp(QMainWindow):
 
         self.btn_play_resynth = QPushButton("🔊 Resynteza")
         self.btn_play_resynth.setObjectName("resynth_btn")
-        self.btn_play_resynth.setToolTip("Odtwórz / Wstrzymaj dźwięk zsyntetyzowany ze składowych sinusoidalnych (SPEAR)")
+        self.btn_play_resynth.setToolTip("Odtwórz / Wstrzymaj dźwięk zsyntetyzowany ze składowych sinusoidalnych")
         self.btn_play_resynth.setEnabled(False)
         top_layout.addWidget(self.btn_play_resynth)
 
@@ -525,12 +523,20 @@ class PartialsLabApp(QMainWindow):
         # ==========================================
         edit_bar = QFrame()
         edit_bar.setObjectName("panel")
-        edit_layout = QHBoxLayout(edit_bar)
-        edit_layout.setContentsMargins(6, 4, 6, 4)
-        edit_layout.setSpacing(5)
+        _edit_vbox = QVBoxLayout(edit_bar)
+        _edit_vbox.setContentsMargins(6, 4, 6, 4)
+        _edit_vbox.setSpacing(4)
+        edit_row1 = QHBoxLayout()
+        edit_row1.setContentsMargins(0, 0, 0, 0)
+        edit_row1.setSpacing(5)
+        edit_row2 = QHBoxLayout()
+        edit_row2.setContentsMargins(0, 0, 0, 0)
+        edit_row2.setSpacing(5)
+        edit_row1.setContentsMargins(6, 4, 6, 4)
+        edit_row1.setSpacing(5)
 
         # Przełącznik trybu kursora
-        edit_layout.addWidget(QLabel("<b>Tryb:</b>"))
+        edit_row1.addWidget(QLabel("<b>Tryb:</b>"))
         self.mode_group = QButtonGroup(self)
         self.mode_group.setExclusive(True)
 
@@ -540,124 +546,142 @@ class PartialsLabApp(QMainWindow):
         self.btn_mode_pan.setChecked(True)
         self.btn_mode_pan.setToolTip("Tryb przesuwania widma lewym przyciskiem myszy [V]")
         self.mode_group.addButton(self.btn_mode_pan)
-        edit_layout.addWidget(self.btn_mode_pan)
+        edit_row1.addWidget(self.btn_mode_pan)
 
         self.btn_mode_select = QPushButton("⬚ Zaznaczanie")
         self.btn_mode_select.setObjectName("mode_btn")
         self.btn_mode_select.setCheckable(True)
         self.btn_mode_select.setToolTip("Tryb zaznaczania prostokątem / kliknięciem [S]")
         self.mode_group.addButton(self.btn_mode_select)
-        edit_layout.addWidget(self.btn_mode_select)
+        edit_row1.addWidget(self.btn_mode_select)
 
         sep_e1 = QFrame()
         sep_e1.setFrameShape(QFrame.VLine)
         sep_e1.setStyleSheet("color: #3e4451;")
-        edit_layout.addWidget(sep_e1)
+        edit_row1.addWidget(sep_e1)
 
         # Operacje na zaznaczeniu
         self.btn_delete_sel = QPushButton("🗑 Usuń")
         self.btn_delete_sel.setObjectName("delete_btn")
         self.btn_delete_sel.setToolTip("Usuń zaznaczone składowe z modelu [Del / Backspace]")
         self.btn_delete_sel.setEnabled(False)
-        edit_layout.addWidget(self.btn_delete_sel)
+        edit_row1.addWidget(self.btn_delete_sel)
 
         self.btn_invert_sel = QPushButton("⇄ Odwróć wybór")
         self.btn_invert_sel.setToolTip("Odwróć zaznaczenie (zaznacz wszystkie pozostałe składowe) [Ctrl+I]")
         self.btn_invert_sel.setEnabled(False)
-        edit_layout.addWidget(self.btn_invert_sel)
+        edit_row1.addWidget(self.btn_invert_sel)
+        self.btn_shortest_dlg = QPushButton("⏱ ≤s")
+        self.btn_shortest_dlg.setFixedWidth(56)
+        self.btn_shortest_dlg.setToolTip(tr_text("Zaznacz składowe krótsze lub równe podanemu czasowi"))
+        self.btn_shortest_dlg.clicked.connect(self._select_shortest_dialog)
+        edit_row1.addWidget(self.btn_shortest_dlg)
+        self.btn_quietest_dlg = QPushButton("🔇 ≤dB")
+        self.btn_quietest_dlg.setFixedWidth(64)
+        self.btn_quietest_dlg.setToolTip(tr_text("Zaznacz składowe cichsze lub równe podanemu progowi w dB"))
+        self.btn_quietest_dlg.clicked.connect(self._select_quietest_dialog)
+        edit_row1.addWidget(self.btn_quietest_dlg)
 
         self.btn_select_all = QPushButton("Wszystko")
         self.btn_select_all.setToolTip("Zaznacz wszystkie składowe [Ctrl+A]")
         self.btn_select_all.setEnabled(False)
-        edit_layout.addWidget(self.btn_select_all)
+        edit_row1.addWidget(self.btn_select_all)
 
         self.btn_deselect_all = QPushButton("Odznacz")
         self.btn_deselect_all.setToolTip("Odznacz wszystkie składowe [Ctrl+D / Esc]")
         self.btn_deselect_all.setEnabled(False)
-        edit_layout.addWidget(self.btn_deselect_all)
+        edit_row1.addWidget(self.btn_deselect_all)
+        self.btn_toggle_lang = QPushButton("EN" if get_language() == "pl" else "PL")
+        self.btn_toggle_lang.setFixedWidth(44)
+        self.btn_toggle_lang.setToolTip("Przełącz język PL / EN")
+        self.btn_toggle_lang.clicked.connect(self._toggle_language)
+        edit_row1.addWidget(self.btn_toggle_lang)
+        edit_row1.addStretch()
 
         sep_e2 = QFrame()
         sep_e2.setFrameShape(QFrame.VLine)
         sep_e2.setStyleSheet("color: #3e4451;")
-        edit_layout.addWidget(sep_e2)
+        edit_row2.addWidget(sep_e2)
 
         # Przekształcenia: Wysokość i Inwersja widma
-        edit_layout.addWidget(QLabel("Wysokość:"))
+        edit_row2.addWidget(QLabel("Wysokość:"))
         self.btn_pitch_down = QPushButton("▼ -1 pt")
         self.btn_pitch_down.setToolTip("Obniż zaznaczone o 1 półton [Strzałka w dół]")
         self.btn_pitch_down.setEnabled(False)
-        edit_layout.addWidget(self.btn_pitch_down)
+        edit_row2.addWidget(self.btn_pitch_down)
 
         self.btn_pitch_up = QPushButton("▲ +1 pt")
         self.btn_pitch_up.setToolTip("Podwyższ zaznaczone o 1 półton [Strzałka w górę]")
         self.btn_pitch_up.setEnabled(False)
-        edit_layout.addWidget(self.btn_pitch_up)
+        edit_row2.addWidget(self.btn_pitch_up)
 
         self.btn_octave_down = QPushButton("▼ -12")
         self.btn_octave_down.setToolTip("Obniż zaznaczone o oktawę (-12 półtonów)")
         self.btn_octave_down.setEnabled(False)
-        edit_layout.addWidget(self.btn_octave_down)
+        edit_row2.addWidget(self.btn_octave_down)
 
         self.btn_octave_up = QPushButton("▲ +12")
         self.btn_octave_up.setToolTip("Podwyższ zaznaczone o oktawę (+12 półtonów)")
         self.btn_octave_up.setEnabled(False)
-        edit_layout.addWidget(self.btn_octave_up)
+        edit_row2.addWidget(self.btn_octave_up)
 
         self.btn_inversion = QPushButton("⇅ Inwersja widma")
         self.btn_inversion.setToolTip("Odbicie lustrzane alikwotów wokół osi symetrii (f_axis)")
         self.btn_inversion.setEnabled(False)
-        edit_layout.addWidget(self.btn_inversion)
+        edit_row2.addWidget(self.btn_inversion)
 
         sep_e3 = QFrame()
         sep_e3.setFrameShape(QFrame.VLine)
         sep_e3.setStyleSheet("color: #3e4451;")
-        edit_layout.addWidget(sep_e3)
+        edit_row2.addWidget(sep_e3)
 
         # Czas: Przesuwanie, Rozciąganie i Odwracanie
-        edit_layout.addWidget(QLabel("Czas:"))
+        edit_row2.addWidget(QLabel("Czas:"))
         self.btn_time_left = QPushButton("◀ -50ms")
         self.btn_time_left.setToolTip("Przesuń zaznaczone w lewo o 50 ms [Strzałka w lewo]")
         self.btn_time_left.setEnabled(False)
-        edit_layout.addWidget(self.btn_time_left)
+        edit_row2.addWidget(self.btn_time_left)
 
         self.btn_time_right = QPushButton("▶ +50ms")
         self.btn_time_right.setToolTip("Przesuń zaznaczone w prawo o 50 ms [Strzałka w prawo]")
         self.btn_time_right.setEnabled(False)
-        edit_layout.addWidget(self.btn_time_right)
+        edit_row2.addWidget(self.btn_time_right)
 
         self.btn_time_stretch = QPushButton("⏳ Rozciągnij...")
         self.btn_time_stretch.setToolTip("Rozciągnij lub zwęź oś czasu zaznaczonych składowych ze współczynnikiem (np. 1.5x)")
         self.btn_time_stretch.setEnabled(False)
-        edit_layout.addWidget(self.btn_time_stretch)
+        edit_row2.addWidget(self.btn_time_stretch)
 
         self.btn_time_reverse = QPushButton("⇄ Odwróć czas")
         self.btn_time_reverse.setToolTip("Odwróć zaznaczone składowe lustrzanie w czasie")
         self.btn_time_reverse.setEnabled(False)
-        edit_layout.addWidget(self.btn_time_reverse)
+        edit_row2.addWidget(self.btn_time_reverse)
 
         sep_e4 = QFrame()
         sep_e4.setFrameShape(QFrame.VLine)
         sep_e4.setStyleSheet("color: #3e4451;")
-        edit_layout.addWidget(sep_e4)
+        edit_row2.addWidget(sep_e4)
 
         # Głośność (Gain)
-        edit_layout.addWidget(QLabel("Gain:"))
+        edit_row2.addWidget(QLabel("Gain:"))
         self.btn_gain_down = QPushButton("-3 dB")
         self.btn_gain_down.setToolTip("Ścisz zaznaczone składowe o 3 dB")
         self.btn_gain_down.setEnabled(False)
-        edit_layout.addWidget(self.btn_gain_down)
+        edit_row2.addWidget(self.btn_gain_down)
 
         self.btn_gain_up = QPushButton("+3 dB")
         self.btn_gain_up.setToolTip("Wzmocnij zaznaczone składowe o 3 dB")
         self.btn_gain_up.setEnabled(False)
-        edit_layout.addWidget(self.btn_gain_up)
+        edit_row2.addWidget(self.btn_gain_up)
 
         self.btn_gain_mute = QPushButton("🔇 Mute")
         self.btn_gain_mute.setToolTip("Wycisz zaznaczone składowe (amplituda = 0)")
         self.btn_gain_mute.setEnabled(False)
-        edit_layout.addWidget(self.btn_gain_mute)
+        edit_row2.addWidget(self.btn_gain_mute)
 
-        edit_layout.addStretch()
+        edit_row2.addStretch()
+        _edit_vbox.addLayout(edit_row1)
+        _edit_vbox.addLayout(edit_row2)
         main_layout.addWidget(edit_bar)
 
         # ==========================================
@@ -673,7 +697,7 @@ class PartialsLabApp(QMainWindow):
         self.combo_view_mode = QComboBox()
         self.combo_view_mode.addItems([
             "Ścieżki + Spektrogram",
-            "Tylko ścieżki (SPEAR)",
+            "Tylko ścieżki",
             "Tylko spektrogram"
         ])
         opt_layout.addWidget(self.combo_view_mode)
@@ -792,7 +816,7 @@ class PartialsLabApp(QMainWindow):
         self.spear_vb = SpearViewBox()
         self.spec_plot = self.spec_layout_widget.addPlot(
             viewBox=self.spear_vb,
-            title="Widok Spektralny i Ścieżki Składowych (SPEAR)"
+            title="Widok Spektralny i Ścieżki Składowych"
         )
         self.spec_plot.showGrid(x=True, y=True, alpha=0.25)
         self.spec_plot.setLabel('bottom', "Czas", units="s")
@@ -948,6 +972,7 @@ class PartialsLabApp(QMainWindow):
         self.slider_zoom_y.setFocusPolicy(Qt.ClickFocus)
 
         self._apply_colormap("inferno")
+        self._refresh_language_ui()
 
     def _setup_plots(self):
         self.spec_plot.scene().sigMouseMoved.connect(self._on_mouse_moved)
@@ -1690,7 +1715,7 @@ class PartialsLabApp(QMainWindow):
             self.partials_curve.setVisible(True)
             self.selected_partials_curve.setVisible(True)
             self.hist_lut.setVisible(True)
-        elif mode == "Tylko ścieżki (SPEAR)":
+        elif mode == "Tylko ścieżki":
             self.img_item.setVisible(False)
             self.partials_curve.setVisible(True)
             self.selected_partials_curve.setVisible(True)
@@ -1823,9 +1848,7 @@ class PartialsLabApp(QMainWindow):
 
         p_low = np.percentile(spectrogram_db, 5)
         p_high = np.percentile(spectrogram_db, 99.8)
-        self.hist_lut.setLevels(min=p_low, max=p_high)
-
-    # --- Analiza sinusoidalna (MQ / SPEAR) ---
+        self.hist_lut.setLevels(min=p_low, max=p_high)# --- Analiza sinusoidalna (MQ) ---
     def _run_sinusoidal_analysis(self):
         if self.audio_data is None:
             return
@@ -2204,7 +2227,7 @@ class PartialsLabApp(QMainWindow):
             else:
                 self.btn_play_resynth.setText("⏸ Pauza [Spacja]")
                 self.btn_play_orig.setText("▶ Oryginał")
-                self.status_bar.showMessage(f"Odtwarzanie resyntezy SPEAR ({len(self.partials)} składowych)... [Spacja = Pauza]")
+                self.status_bar.showMessage(f"Odtwarzanie resyntezy ({len(self.partials)} składowych)... [Spacja = Pauza]")
 
         except Exception as e:
             QMessageBox.warning(self, "Błąd audio", f"Nie udało się uruchomić odtwarzacza:\n{e}")
@@ -2313,6 +2336,236 @@ class PartialsLabApp(QMainWindow):
             self.resynth_worker.wait(500)
         event.accept()
 
+
+    def _partial_duration_sec(self, partial) -> float:
+        times = getattr(partial, "times", None)
+        if times is None or len(times) < 2:
+            return 0.0
+        return max(0.0, float(times[-1]) - float(times[0]))
+
+    def _partial_db(self, partial, mode: str = "peak") -> float:
+        amps = getattr(partial, "amps", None)
+        if amps is None or len(amps) == 0:
+            return -200.0
+        arr = np.asarray(amps, dtype=np.float64)
+        arr = arr[np.isfinite(arr) & (arr > 0.0)]
+        if arr.size == 0:
+            return -200.0
+        if mode == "rms":
+            val = float(np.sqrt(np.mean(arr ** 2)))
+        else:
+            val = float(np.max(arr))
+        if val <= 1e-12:
+            return -240.0
+        return 20.0 * float(np.log10(val))
+
+    def _apply_partial_selection(self, indices) -> None:
+        partials = getattr(self, "partials", None) or []
+        idx_set = set(indices)
+        selected_ids = {
+            partials[i].id
+            for i in idx_set
+            if 0 <= i < len(partials) and getattr(partials[i], "id", None) is not None
+        }
+        self.selected_partial_ids = selected_ids
+
+        if hasattr(self, "_save_history"):
+            try:
+                self._save_history(tr_text("Zaznaczenie składowych"))
+            except TypeError:
+                pass
+        elif hasattr(self, "_push_undo"):
+            try:
+                self._push_undo()
+            except TypeError:
+                pass
+
+        if hasattr(self, "_update_selection_display"):
+            self._update_selection_display()
+
+        if hasattr(self, "status_bar") and self.status_bar is not None:
+            self.status_bar.showMessage(
+                f"{tr_text('Zaznaczono składowe')}: {len(self.selected_partial_ids)}",
+                2500,
+            )
+    def _refresh_language_ui(self) -> None:
+        from PySide6.QtWidgets import QComboBox
+        lang = get_language()
+        if not hasattr(self, "_i18n_originals"):
+            self._i18n_originals = {}
+        wtitle = self.windowTitle()
+        if wtitle:
+            tkey = ("win_title", id(self))
+            if tkey not in self._i18n_originals:
+                self._i18n_originals[tkey] = wtitle
+            orig_t = self._i18n_originals[tkey]
+            tr_wt = tr_text(orig_t, lang)
+            if tr_wt == orig_t and wtitle != orig_t:
+                tr_wt = tr_text(wtitle, lang)
+            if tr_wt != wtitle:
+                self.setWindowTitle(tr_wt)
+        for lbl in self.findChildren(QLabel):
+            cur = lbl.text()
+            if not cur:
+                continue
+            key = ("lbl_txt", id(lbl))
+            if key not in self._i18n_originals:
+                self._i18n_originals[key] = cur
+            orig = self._i18n_originals[key]
+            translated = tr_text(orig, lang)
+            if translated == orig and cur != orig:
+                translated = tr_text(cur, lang)
+            if translated != cur:
+                lbl.setText(translated)
+        for btn in self.findChildren(QPushButton):
+            if btn is getattr(self, "btn_toggle_lang", None):
+                continue
+            cur = btn.text()
+            if cur:
+                key = ("btn_txt", id(btn))
+                if key not in self._i18n_originals:
+                    self._i18n_originals[key] = cur
+                orig = self._i18n_originals[key]
+                translated = tr_text(orig, lang)
+                if translated == orig and cur != orig:
+                    translated = tr_text(cur, lang)
+                if translated != cur:
+                    btn.setText(translated)
+        for cb in self.findChildren(QComboBox):
+            for i in range(cb.count()):
+                it = cb.itemText(i)
+                if not it:
+                    continue
+                ckey = ("cb_item", id(cb), i)
+                if ckey not in self._i18n_originals:
+                    self._i18n_originals[ckey] = it
+                orig_i = self._i18n_originals[ckey]
+                tr_i = tr_text(orig_i, lang)
+                if tr_i == orig_i and it != orig_i:
+                    tr_i = tr_text(it, lang)
+                if tr_i != it:
+                    cb.setItemText(i, tr_i)
+        for w in self.findChildren(QWidget):
+            if w is getattr(self, "btn_toggle_lang", None):
+                continue
+            tip = w.toolTip()
+            if tip:
+                tkey = ("tip", id(w))
+                if tkey not in self._i18n_originals:
+                    self._i18n_originals[tkey] = tip
+                ot = self._i18n_originals[tkey]
+                tr_tip = tr_text(ot, lang)
+                if tr_tip == ot and tip != ot:
+                    tr_tip = tr_text(tip, lang)
+                if tr_tip != tip:
+                    w.setToolTip(tr_tip)
+        if hasattr(self, "lbl_coords") and self.lbl_coords is not None:
+            self.lbl_coords.setText(tr_text("Czas: - | Częstotliwość: -", lang))
+        if hasattr(self, "waveform_widget") and self.waveform_widget is not None:
+            try:
+                self.waveform_widget.setTitle(tr_text("Przebieg fali dźwiękowej (Waveform) – Kliknij, aby przesunąć kursor", lang))
+                self.waveform_widget.setLabel("bottom", tr_text("Czas (ms)", lang))
+                self.waveform_widget.setLabel("left", tr_text("Amplituda", lang))
+            except Exception:
+                pass
+        if hasattr(self, "spec_plot") and self.spec_plot is not None:
+            try:
+                self.spec_plot.setTitle(tr_text("Widok Spektralny i Ścieżki Składowych", lang))
+                self.spec_plot.setLabel("left", tr_text("Częstotliwość", lang), units="Hz")
+                self.spec_plot.setLabel("bottom", tr_text("Czas", lang))
+            except Exception:
+                pass
+        if hasattr(self, "btn_shortest_dlg"):
+            self.btn_shortest_dlg.setText("⏱ ≤s")
+            self.btn_shortest_dlg.setToolTip(tr_text("Zaznacz składowe krótsze lub równe podanemu czasowi", lang))
+        if hasattr(self, "btn_quietest_dlg"):
+            self.btn_quietest_dlg.setText("🔇 ≤dB")
+            self.btn_quietest_dlg.setToolTip(tr_text("Zaznacz składowe cichsze lub równe podanemu progowi w dB", lang))
+        if hasattr(self, "btn_toggle_lang"):
+            self.btn_toggle_lang.setText("EN" if lang == "pl" else "PL")
+            self.btn_toggle_lang.setToolTip(
+                "Przełącz język interfejsu na angielski" if lang == "pl" else "Switch interface language to Polish"
+            )
+
+    def _toggle_language(self) -> None:
+        current = get_language()
+        next_lang = "en" if current == "pl" else "pl"
+        set_language(next_lang)
+        print(f"[i18n] Przełączono język: {current} -> {get_language()}")
+        self._refresh_language_ui()
+        if hasattr(self, "status_bar") and self.status_bar is not None:
+            msg = "Język zmieniony na polski" if next_lang == "pl" else "Language switched to English"
+            self.status_bar.showMessage(msg, 2000)
+
+    def _select_shortest_dialog(self) -> None:
+        partials = getattr(self, "partials", None) or []
+        if not partials:
+            return
+
+        dlg = QDialog(self)
+        dlg.setWindowTitle(tr_text("Zaznacz najkrótsze składowe"))
+        layout = QVBoxLayout(dlg)
+
+        row = QHBoxLayout()
+        lbl = QLabel(tr_text("Maksymalny czas trwania (s):"))
+        spin = QDoubleSpinBox(dlg)
+        spin.setDecimals(3)
+        spin.setRange(0.000, 3600.000)
+        spin.setSingleStep(0.010)
+        spin.setValue(0.050)
+        row.addWidget(lbl)
+        row.addWidget(spin)
+        layout.addLayout(row)
+
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, dlg)
+        buttons.accepted.connect(dlg.accept)
+        buttons.rejected.connect(dlg.reject)
+        layout.addWidget(buttons)
+
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            max_dur = float(spin.value())
+            matched = [i for i, pt in enumerate(partials) if self._partial_duration_sec(pt) <= max_dur]
+            self._apply_partial_selection(matched)
+
+    def _select_quietest_dialog(self) -> None:
+        partials = getattr(self, "partials", None) or []
+        if not partials:
+            return
+
+        dlg = QDialog(self)
+        dlg.setWindowTitle(tr_text("Zaznacz najcichsze składowe"))
+        layout = QVBoxLayout(dlg)
+
+        row_db = QHBoxLayout()
+        lbl_db = QLabel(tr_text("Próg głośności (dB):"))
+        spin_db = QDoubleSpinBox(dlg)
+        spin_db.setDecimals(1)
+        spin_db.setRange(-200.0, 24.0)
+        spin_db.setSingleStep(1.0)
+        spin_db.setValue(-60.0)
+        row_db.addWidget(lbl_db)
+        row_db.addWidget(spin_db)
+        layout.addLayout(row_db)
+
+        row_mode = QHBoxLayout()
+        lbl_mode = QLabel(tr_text("Tryb oceny amplitudy:"))
+        combo_mode = QComboBox(dlg)
+        combo_mode.addItem(tr_text("Maksymalna (peak)"), "peak")
+        combo_mode.addItem(tr_text("Średnia RMS"), "rms")
+        row_mode.addWidget(lbl_mode)
+        row_mode.addWidget(combo_mode)
+        layout.addLayout(row_mode)
+
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, dlg)
+        buttons.accepted.connect(dlg.accept)
+        buttons.rejected.connect(dlg.reject)
+        layout.addWidget(buttons)
+
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            threshold_db = float(spin_db.value())
+            mode = combo_mode.currentData() or "peak"
+            matched = [i for i, pt in enumerate(partials) if self._partial_db(pt, mode=mode) <= threshold_db]
+            self._apply_partial_selection(matched)
 
 def main():
     os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "1"
