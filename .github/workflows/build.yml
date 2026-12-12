@@ -107,15 +107,66 @@ jobs:
           </Wix>
           '@ | Set-Content -Path installer.wxs -Encoding UTF8
 
-          $files = Get-ChildItem -Path "dist\PartialsLab" -Recurse -File
+          $rootPath = (Resolve-Path "dist\PartialsLab").Path
+          $dirs = Get-ChildItem -Path $rootPath -Recurse -Directory
+          $files = Get-ChildItem -Path $rootPath -Recurse -File
+
+          $dirMap = @{}
+          $dirMap[""] = "INSTALLFOLDER"
+          $dIdx = 0
+          foreach ($d in $dirs) {
+            $dIdx++
+            $relDir = $d.FullName.Substring($rootPath.Length + 1)
+            $dirMap[$relDir] = "Dir_$dIdx"
+          }
+
           $xml = New-Object System.Text.StringBuilder
           [void]$xml.AppendLine('<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">')
           [void]$xml.AppendLine('  <Fragment>')
-          [void]$xml.AppendLine('    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">')
+          [void]$xml.AppendLine('    <DirectoryRef Id="INSTALLFOLDER">')
+
+          $tree = @{}
+          foreach ($d in $dirs) {
+            $relDir = $d.FullName.Substring($rootPath.Length + 1)
+            $parts = $relDir -split '[\\/]'
+            $curr = $tree
+            $acc = @()
+            foreach ($part in $parts) {
+              $acc += $part
+              $key = ($acc -join '\')
+              if (-not $curr.ContainsKey($key)) {
+                $curr[$key] = @{
+                  Name = $part
+                  Id = $dirMap[$key]
+                  Children = @{}
+                }
+              }
+              $curr = $curr[$key].Children
+            }
+          }
+
+          function Write-DirNodes($nodeMap, $indent) {
+            foreach ($k in ($nodeMap.Keys | Sort-Object)) {
+              $node = $nodeMap[$k]
+              [void]$xml.AppendLine("$indent<Directory Id=`"$($node.Id)`" Name=`"$($node.Name)`">")
+              Write-DirNodes $node.Children ($indent + "  ")
+              [void]$xml.AppendLine("$indent</Directory>")
+            }
+          }
+
+          Write-DirNodes $tree "      "
+          [void]$xml.AppendLine('    </DirectoryRef>')
+          [void]$xml.AppendLine('  </Fragment>')
+
+          [void]$xml.AppendLine('  <Fragment>')
+          [void]$xml.AppendLine('    <ComponentGroup Id="AppFiles">')
           $idx = 0
           foreach ($f in $files) {
             $idx++
-            [void]$xml.AppendLine("      <Component Id=`"Cmp_$idx`" Guid=`"*`">")
+            $relFile = $f.FullName.Substring($rootPath.Length + 1)
+            $parentDir = Split-Path -Path $relFile -Parent
+            $targetId = if ([string]::IsNullOrEmpty($parentDir)) { "INSTALLFOLDER" } else { $dirMap[$parentDir] }
+            [void]$xml.AppendLine("      <Component Id=`"Cmp_$idx`" Guid=`"*`" Directory=`"$targetId`">")
             [void]$xml.AppendLine("        <File Id=`"Fil_$idx`" Source=`"$($f.FullName)`" Name=`"$($f.Name)`" KeyPath=`"yes`" />")
             [void]$xml.AppendLine("      </Component>")
           }
