@@ -1,0 +1,26 @@
+{
+  "title": "PartialsLab: Sinusoidal Spectral Analysis, Partial Editing, and Resynthesis Tool",
+  "upload_type": "software",
+  "description": "A cross-platform desktop application (Python / PySide6) for sinusoidal spectral analysis (McAulay-Quatieri tracking), interactive partial editing, resynthesis, and export to SDIF (1TRC), OpenMusic-ready JSON, and TXT formats.",
+  "creators": [
+    {
+      "name": "Komorowski, Piotr A.",
+      "affiliation": "Kazimierz Wielki University (UKW) in Bydgoszcz, Poland",
+      "orcid": "0000-0001-5415-8178"
+    }
+  ],
+  "keywords": [
+    "spectral analysis",
+    "sinusoidal modeling",
+    "resynthesis",
+    "SDIF",
+    "OpenMusic",
+    "SPEAR",
+    "computer-assisted composition",
+    "CAC",
+    "music technology"
+  ],
+  "license": "GPL-3.0-only",
+  "access_right": "open"
+}
+
