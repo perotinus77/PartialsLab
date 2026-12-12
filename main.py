@@ -6,6 +6,8 @@ Autor: Antigravity
 """
 
 import sys
+from i18n import tr_text, set_language, get_language
+
 import os
 import time
 from typing import Optional, List, Set, Tuple

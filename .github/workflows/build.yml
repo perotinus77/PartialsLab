@@ -109,6 +109,8 @@ jobs:
 
           $rootPath = (Resolve-Path "dist\PartialsLab").Path
           $dirs = Get-ChildItem -Path $rootPath -Recurse -Directory
+          $rootPath = (Resolve-Path "dist\PartialsLab").Path
+          $dirs = Get-ChildItem -Path $rootPath -Recurse -Directory
           $files = Get-ChildItem -Path $rootPath -Recurse -File
 
           $dirMap = @{}
@@ -166,8 +168,14 @@ jobs:
             $relFile = $f.FullName.Substring($rootPath.Length + 1)
             $parentDir = Split-Path -Path $relFile -Parent
             $targetId = if ([string]::IsNullOrEmpty($parentDir)) { "INSTALLFOLDER" } else { $dirMap[$parentDir] }
+            $extRaw = ($f.Extension -replace '[^A-Za-z0-9]', '').ToUpper()
+            if ([string]::IsNullOrEmpty($extRaw)) { $extRaw = "BIN" }
+            if ($extRaw.Length -gt 3) { $extRaw = $extRaw.Substring(0, 3) }
+            $numPart = "{0:D7}" -f $idx
+            if ($numPart.Length -gt 7) { $numPart = $numPart.Substring($numPart.Length - 7) }
+            $shortName = "F$numPart.$extRaw"
             [void]$xml.AppendLine("      <Component Id=`"Cmp_$idx`" Guid=`"*`" Directory=`"$targetId`">")
-            [void]$xml.AppendLine("        <File Id=`"Fil_$idx`" Source=`"$($f.FullName)`" Name=`"$($f.Name)`" KeyPath=`"yes`" />")
+            [void]$xml.AppendLine("        <File Id=`"Fil_$idx`" Source=`"$($f.FullName)`" Name=`"$($f.Name)`" ShortName=`"$shortName`" KeyPath=`"yes`" />")
             [void]$xml.AppendLine("      </Component>")
           }
           [void]$xml.AppendLine('    </ComponentGroup>')
