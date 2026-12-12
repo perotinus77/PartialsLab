@@ -8,8 +8,8 @@ authors:
     orcid: "https://orcid.org"
     affiliation: "Kazimierz Wielki University (UKW) in Bydgoszcz, Poland"
     website: "https://piotrkomorowski.info"
-repository-code: "https://github.com/perotinus77/PartialsLab"
-url: "https://github.com/perotinus77/PartialsLab"
+repository-code: "https://github.com"
+url: "https://github.com"
 abstract: "A desktop tool for sinusoidal spectral analysis (McAulay-Quatieri partial tracking), interactive partial editing, real-time/file resynthesis, and export to SDIF (1TRC), OpenMusic-ready JSON, and TXT formats."
 keywords:
   - "spectral analysis"
@@ -22,6 +22,5 @@ keywords:
   - "CAC"
   - "music technology"
 license: GPL-3.0-only
-version: "1.0.0"
+version: "0.1.0"
 date-released: "2026-12-12"
-
