@@ -1,6 +1,6 @@
 # PartialsLab
 
-<a href="https://doi.org/10.5281/zenodo.25130993"><img src="https://zenodo.org" alt="DOI"></a>
+[![DOI](https://zenodo.org/badge/github/1493867576.svg)](https://doi.org/10.5281/zenodo.25130992)
 
 > **AI-Assisted Software / Program stworzony przy udziale SI:** This application was developed with the assistance of Artificial Intelligence (AI).
 
