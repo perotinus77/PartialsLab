@@ -115,9 +115,6 @@ jobs:
           $idx = 0
           foreach ($f in $files) {
             $idx++
-            $rel = $f.FullName.Substring((Resolve-Path "dist\PartialsLab").Path.Length + 1)
-            $dir = Split-Path -Path $rel -Parent
-            $target = if ([string]::IsNullOrEmpty($dir)) { "INSTALLFOLDER" } else { "INSTALLFOLDER" }
             [void]$xml.AppendLine("      <Component Id=`"Cmp_$idx`" Guid=`"*`">")
             [void]$xml.AppendLine("        <File Id=`"Fil_$idx`" Source=`"$($f.FullName)`" Name=`"$($f.Name)`" KeyPath=`"yes`" />")
             [void]$xml.AppendLine("      </Component>")
