@@ -1,0 +1,169 @@
+name: Build PartialsLab Packages
+
+on:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+jobs:
+  build-linux-appimage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system dependencies for AppImage & PySide6
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget file libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 fuse
+          wget -q "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage" -O /usr/local/bin/appimagetool
+          chmod +x /usr/local/bin/appimagetool
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pyinstaller
+
+      - name: Build binary with PyInstaller
+        run: |
+          pyinstaller --noconfirm --onedir --windowed --name PartialsLab main.py
+
+      - name: Pack AppImage
+        run: |
+          mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
+          cp -r dist/PartialsLab/* AppDir/usr/bin/
+          cat <<'DESKTOP' > AppDir/usr/share/applications/partials-lab.desktop
+          [Desktop Entry]
+          Type=Application
+          Name=PartialsLab
+          Exec=PartialsLab
+          Icon=partials-lab
+          Categories=AudioVideo;Science;
+          DESKTOP
+          touch AppDir/usr/share/icons/hicolor/256x256/apps/partials-lab.png
+          cat <<'APPRUN' > AppDir/AppRun
+          #!/usr/bin/env bash
+          HERE="$(dirname "$(readlink -f "${0}")")"
+          exec "$HERE/usr/bin/PartialsLab" "$@"
+          APPRUN
+          chmod +x AppDir/AppRun
+          ARCH=x86_64 appimagetool --appimage-extract-and-run AppDir PartialsLab-x86_64.AppImage
+
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PartialsLab-Linux-AppImage
+          path: PartialsLab-x86_64.AppImage
+
+  build-windows-msi:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if (Test-Path requirements.txt) { pip install -r requirements.txt }
+          pip install pyinstaller
+
+      - name: Build Windows app with PyInstaller
+        run: |
+          pyinstaller --noconfirm --onedir --windowed --name PartialsLab main.py
+
+      - name: Build MSI installer with WiX Toolset
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add --global WixToolset.UI.wixext/5.0.2
+          @'
+          <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+               xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+            <Package Name="PartialsLab"
+                     Manufacturer="perotinus77"
+                     Version="0.1.0.0"
+                     UpgradeCode="8d9e2f10-4b63-4c7a-9b12-3e4f5a6b7c8d"
+                     Scope="perMachine">
+              <MajorUpgrade DowngradeErrorMessage="A newer version of PartialsLab is already installed." />
+              <MediaTemplate EmbedCab="yes" />
+              <ui:WixUI Id="WixUI_Minimal" />
+              <StandardDirectory Id="ProgramFiles64Folder">
+                <Directory Id="INSTALLFOLDER" Name="PartialsLab" />
+              </StandardDirectory>
+              <Feature Id="MainFeature" Title="PartialsLab" Level="1">
+                <ComponentGroupRef Id="AppFiles" />
+              </Feature>
+            </Package>
+          </Wix>
+          '@ | Set-Content -Path installer.wxs -Encoding UTF8
+
+          $files = Get-ChildItem -Path "dist\PartialsLab" -Recurse -File
+          $xml = New-Object System.Text.StringBuilder
+          [void]$xml.AppendLine('<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">')
+          [void]$xml.AppendLine('  <Fragment>')
+          [void]$xml.AppendLine('    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">')
+          $idx = 0
+          foreach ($f in $files) {
+            $idx++
+            $rel = $f.FullName.Substring((Resolve-Path "dist\PartialsLab").Path.Length + 1)
+            $dir = Split-Path -Path $rel -Parent
+            $target = if ([string]::IsNullOrEmpty($dir)) { "INSTALLFOLDER" } else { "INSTALLFOLDER" }
+            [void]$xml.AppendLine("      <Component Id=`"Cmp_$idx`" Guid=`"*`">")
+            [void]$xml.AppendLine("        <File Id=`"Fil_$idx`" Source=`"$($f.FullName)`" Name=`"$($f.Name)`" KeyPath=`"yes`" />")
+            [void]$xml.AppendLine("      </Component>")
+          }
+          [void]$xml.AppendLine('    </ComponentGroup>')
+          [void]$xml.AppendLine('  </Fragment>')
+          [void]$xml.AppendLine('</Wix>')
+          $xml.ToString() | Set-Content -Path files.wxs -Encoding UTF8
+
+          wix build installer.wxs files.wxs -ext WixToolset.UI.wixext -o PartialsLab-Setup.msi
+
+      - name: Upload MSI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PartialsLab-Windows-MSI
+          path: PartialsLab-Setup.msi
+
+  build-macos-dmg:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pyinstaller
+
+      - name: Build macOS .app bundle
+        run: |
+          pyinstaller --noconfirm --onedir --windowed --name PartialsLab main.py
+
+      - name: Pack DMG image
+        run: |
+          mkdir -p dmg_staging
+          cp -R "dist/PartialsLab.app" dmg_staging/
+          ln -s /Applications dmg_staging/Applications
+          hdiutil create -volname "PartialsLab" -srcfolder dmg_staging -ov -format UDZO PartialsLab.dmg
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PartialsLab-macOS-DMG
+          path: PartialsLab.dmg
