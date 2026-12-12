@@ -1,0 +1,18 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.bak
+* (Kopia).py
+debug_om.sdif
+test_om.sdif
+*_om.json
+*_om.lisp
+skladowe.txt
+build/
+dist/
+*.AppImage
+*.msi
+*.dmg
