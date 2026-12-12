@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "PartialsLab: Sinusoidal Spectral Analysis, Partial Editing, and Resynthesis Tool"
+message: "If you use this software in your compositional, pedagogical, or academic work, please cite it using the metadata from this file."
+type: software
+authors:
+  - family-names: "Komorowski"
+    given-names: "Piotr A."
+    orcid: "https://orcid.org"
+    affiliation: "Kazimierz Wielki University (UKW) in Bydgoszcz, Poland"
+    website: "https://piotrkomorowski.info"
+repository-code: "https://github.com/perotinus77/PartialsLab"
+url: "https://github.com/perotinus77/PartialsLab"
+abstract: "A desktop tool for sinusoidal spectral analysis (McAulay-Quatieri partial tracking), interactive partial editing, real-time/file resynthesis, and export to SDIF (1TRC), OpenMusic-ready JSON, and TXT formats."
+keywords:
+  - "spectral analysis"
+  - "sinusoidal modeling"
+  - "resynthesis"
+  - "SDIF"
+  - "OpenMusic"
+  - "SPEAR"
+  - "computer-assisted composition"
+  - "CAC"
+  - "music technology"
+license: GPL-3.0-only
+version: "1.0.0"
+date-released: "2026-12-12"
+
