@@ -23,3 +23,33 @@
 - **Analiza, edycja i resynteza:** Śledzenie składowych sinusoidalnych, edycja w czasie i częstotliwości, transpozycja, zmiana głośności/wyciszanie, inwersja widma, cofanie/ponawianie zmian oraz resynteza dźwięku.
 - **Wczytywanie i eksport:** Wczytywanie plików audio oraz eksport do plików audio (`.wav`), **SDIF** (`.sdif`), **JSON** (`.json`) i **TXT** (`.txt`), a także zapis/odczyt projektów `.spearproj`.
 - **Język interfejsu:** Domyślnie angielski (`EN`) z możliwością przełączenia na polski (`PL`).
+
+---
+
+## Running the Application / Uruchamianie aplikacji
+
+- **Linux (`AppImage`):** Download `PartialsLab-x86_64.AppImage`, make it executable (`chmod +x PartialsLab-x86_64.AppImage`), and run `./PartialsLab-x86_64.AppImage` (or double-click it in your file manager).
+- **Windows (`MSI`):** Download `PartialsLab-Setup.msi`, run the installer, and launch **PartialsLab** from the Start Menu.
+- **macOS (`DMG`):** Open `PartialsLab.dmg`, drag **PartialsLab.app** into **Applications**, and open it from Applications or Spotlight (if blocked on first launch, allow it in *System Settings -> Privacy & Security*).
+
+---
+
+## Basic Keyboard Shortcuts / Podstawowe skróty klawiszowe
+
+| Shortcut | Action (EN) | Akcja (PL) |
+| :--- | :--- | :--- |
+| `Ctrl+O` | Load audio file | Wczytaj plik audio |
+| `Ctrl+S` | Export resynthesized WAV | Eksportuj zsyntetyzowany WAV |
+| `Space` | Play / Pause audio | Odtwórz / Wstrzymaj dźwięk |
+| `Esc` | Stop playback / Deselect | Zatrzymaj odtwarzanie / Odznacz |
+| `Home` / `Enter` | Rewind to start (0.00 s) | Przewiń do początku (0.00 s) |
+| `Ctrl+Z` | Undo | Cofnij |
+| `Ctrl+Y` | Redo | Ponów |
+| `V` | Pan / Navigate mode | Tryb przesuwania / nawigacji |
+| `S` | Select mode | Tryb zaznaczania |
+| `Ctrl+A` | Select all partials | Zaznacz wszystkie składowe |
+| `Ctrl+D` | Deselect all partials | Odznacz wszystkie składowe |
+| `Ctrl+I` | Invert selection | Odwróć zaznaczenie |
+| `Del` / `Backspace` | Delete selected partials | Usuń zaznaczone składowe |
+| `Up` / `Down` | Shift pitch by +1 / -1 semitone | Transpozycja o +1 / -1 półton |
+| `Left` / `Right` | Shift time by -50 ms / +50 ms | Przesuń w czasie o -50 ms / +50 ms |
