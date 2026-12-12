@@ -18,3 +18,5 @@ dist/
 *.dmg
 
 .venv
+__pycache__/
+*.py[cod]
