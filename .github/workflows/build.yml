@@ -1,9 +1,6 @@
 name: Build PartialsLab Packages
 
 on:
-  push:
-    branches: [ "main" ]
-    tags: [ "v*" ]
   workflow_dispatch:
 
 jobs:
@@ -36,9 +33,10 @@ jobs:
 
       - name: Pack AppImage
         run: |
-          mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
+          rm -rf AppDir
+          mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/512x512/apps
           cp -r dist/PartialsLab/* AppDir/usr/bin/
-          cat <<'DESKTOP' > AppDir/usr/share/applications/partials-lab.desktop
+          cat <<'DESKTOP' > AppDir/partials-lab.desktop
           [Desktop Entry]
           Type=Application
           Name=PartialsLab
@@ -46,7 +44,9 @@ jobs:
           Icon=partials-lab
           Categories=AudioVideo;Science;
           DESKTOP
-          touch AppDir/usr/share/icons/hicolor/256x256/apps/partials-lab.png
+          cp AppDir/partials-lab.desktop AppDir/usr/share/applications/partials-lab.desktop
+          cp assets/icon.png AppDir/partials-lab.png
+          cp assets/icon.png AppDir/usr/share/icons/hicolor/512x512/apps/partials-lab.png
           cat <<'APPRUN' > AppDir/AppRun
           #!/usr/bin/env bash
           HERE="$(dirname "$(readlink -f "${0}")")"
