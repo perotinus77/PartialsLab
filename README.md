@@ -6,6 +6,8 @@
 
 **PartialsLab** is a desktop tool for **spectral analysis, editing, and resynthesis of sound** inspired by SPEAR and sinusoidal partial modeling. It loads audio files, tracks and edits sinusoidal partials, resynthesizes audio, and exports results to audio and structured data formats.
 
+<img width="1920" height="1168" alt="PartialsLab-screenshot" src="https://github.com/user-attachments/assets/18704477-a0d2-4745-b205-23ca80a9865d" />
+
 ---
 
 ## Key Features
