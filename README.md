@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/github/1493867576.svg)](https://doi.org/10.5281/zenodo.25130992)
 
-> **AI-Assisted Software / Program stworzony przy udziale SI:** This application was developed with the assistance of Artificial Intelligence (AI).
+> **AI-Assisted Software:** This application was developed with the assistance of Artificial Intelligence (AI).
 
 **PartialsLab** is a desktop tool for **spectral analysis, editing, and resynthesis of sound** inspired by SPEAR and sinusoidal partial modeling. It loads audio files, tracks and edits sinusoidal partials, resynthesizes audio, and exports results to audio and structured data formats.
 
